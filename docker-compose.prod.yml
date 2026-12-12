@@ -1,0 +1,21 @@
+services:
+  api-gateway:
+    image: iravimore/plateful-api-gateway:${IMAGE_TAG:-latest}
+
+  user-service:
+    image: iravimore/plateful-user-service:${IMAGE_TAG:-latest}
+
+  restaurant-service:
+    image: iravimore/plateful-restaurant-service:${IMAGE_TAG:-latest}
+
+  order-service:
+    image: iravimore/plateful-order-service:${IMAGE_TAG:-latest}
+
+  payment-service:
+    image: iravimore/plateful-payment-service:${IMAGE_TAG:-latest}
+
+  delivery-service:
+    image: iravimore/plateful-delivery-service:${IMAGE_TAG:-latest}
+
+  frontend:
+    image: iravimore/plateful-frontend:${IMAGE_TAG:-latest}
