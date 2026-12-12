@@ -9,16 +9,16 @@ pipeline {
     }
 
     parameters {
-        booleanParam(name: 'DEPLOY', defaultValue: true, description: 'Roll the new images out to the cluster after they are pushed')
+        booleanParam(
+            name: 'DEPLOY',
+            defaultValue: true,
+            description: 'Deploy the newly built images to EC2 using Docker Compose'
+        )
     }
 
     environment {
-        // Jenkins credentials:
-        //   dockerhub  - "Username with password" for the image registry
-        //   kubeconfig - "Secret file" holding the kubeconfig of the target cluster
-        DOCKERHUB   = credentials('dockerhub')
-        IMAGE_TAG   = "${env.BUILD_NUMBER}"
-        NAMESPACE   = 'plateful'
+        DOCKERHUB = credentials('dockerhub')
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
         JAVA_SERVICES = 'api-gateway user-service restaurant-service order-service payment-service delivery-service'
     }
 
@@ -42,12 +42,13 @@ pipeline {
                     steps {
                         sh '''
                             for service in $JAVA_SERVICES; do
-                              echo "== $service =="
-                              (cd services/$service && mvn -B -q test)
+                                echo "== Testing $service =="
+                                (cd services/$service && mvn -B -q test)
                             done
                         '''
                     }
                 }
+
                 stage('Frontend build') {
                     agent {
                         docker {
@@ -72,14 +73,28 @@ pipeline {
         stage('Build images') {
             steps {
                 script {
-                    def targets = env.JAVA_SERVICES.split(' ').collect { [name: it, context: "services/${it}"] }
+                    def targets = env.JAVA_SERVICES.split(' ').collect {
+                        [name: it, context: "services/${it}"]
+                    }
+
                     targets << [name: 'frontend', context: 'frontend']
+
                     def builds = [:]
-                    targets.each { t ->
-                        builds[t.name] = {
-                            sh "docker build -t ${DOCKERHUB_USR}/plateful-${t.name}:${IMAGE_TAG} -t ${DOCKERHUB_USR}/plateful-${t.name}:latest ${t.context}"
+
+                    targets.each { target ->
+                        def name = target.name
+                        def context = target.context
+
+                        builds[name] = {
+                            sh """
+                                docker build \
+                                  -t ${DOCKERHUB_USR}/plateful-${name}:${IMAGE_TAG} \
+                                  -t ${DOCKERHUB_USR}/plateful-${name}:latest \
+                                  ${context}
+                            """
                         }
                     }
+
                     parallel builds
                 }
             }
@@ -88,25 +103,48 @@ pipeline {
         stage('Push images') {
             steps {
                 sh '''
-                    echo "$DOCKERHUB_PSW" | docker login -u "$DOCKERHUB_USR" --password-stdin
+                    echo "$DOCKERHUB_PSW" | docker login \
+                        -u "$DOCKERHUB_USR" --password-stdin
+
                     for name in $JAVA_SERVICES frontend; do
-                      docker push "$DOCKERHUB_USR/plateful-$name:$IMAGE_TAG"
-                      docker push "$DOCKERHUB_USR/plateful-$name:latest"
+                        docker push "$DOCKERHUB_USR/plateful-$name:$IMAGE_TAG"
+                        docker push "$DOCKERHUB_USR/plateful-$name:latest"
                     done
                 '''
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy to EC2') {
             when {
                 expression { params.DEPLOY }
             }
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
-                    sh '''
-                        IMAGE_PREFIX="docker.io/$DOCKERHUB_USR/plateful" IMAGE_TAG="$IMAGE_TAG" ./scripts/deploy-k8s.sh
-                    '''
-                }
+                sh '''
+                    set -e
+
+                    echo "Deploying Plateful build $IMAGE_TAG"
+
+                    docker compose \
+                        -f docker-compose.yml \
+                        -f docker-compose.prod.yml \
+                        config --quiet
+
+                    docker compose \
+                        -f docker-compose.yml \
+                        -f docker-compose.prod.yml \
+                        pull \
+                        api-gateway user-service restaurant-service order-service \
+                        payment-service delivery-service frontend
+
+                    docker compose \
+                        -f docker-compose.yml \
+                        -f docker-compose.prod.yml \
+                        up -d --no-build --no-deps \
+                        api-gateway user-service restaurant-service order-service \
+                        payment-service delivery-service frontend
+
+                    echo "Deployment command completed."
+                '''
             }
         }
 
@@ -115,16 +153,25 @@ pipeline {
                 expression { params.DEPLOY }
             }
             steps {
-                withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
-                    sh '''
-                        kubectl -n "$NAMESPACE" port-forward svc/api-gateway 18080:8080 >/dev/null 2>&1 &
-                        PF_PID=$!
-                        trap 'kill $PF_PID' EXIT
+                sh '''
+                    set -e
+
+                    echo "Checking frontend container..."
+
+                    for attempt in $(seq 1 12); do
+                        if docker exec plateful-frontend-1 \
+                            wget -q -O /dev/null http://127.0.0.1/; then
+                            echo "Frontend HTTP smoke test passed."
+                            exit 0
+                        fi
+
+                        echo "Waiting for frontend... attempt $attempt"
                         sleep 5
-                        curl -fsS http://localhost:18080/actuator/health/readiness
-                        curl -fsS http://localhost:18080/api/restaurants/cuisines
-                    '''
-                }
+                    done
+
+                    echo "Frontend smoke test failed."
+                    exit 1
+                '''
             }
         }
     }
@@ -133,11 +180,19 @@ pipeline {
         always {
             sh 'docker logout || true'
         }
+
         success {
-            echo "Build ${env.BUILD_NUMBER} finished: images are tagged ${env.IMAGE_TAG}"
+            script {
+                if (params.DEPLOY) {
+                    echo "Build ${env.BUILD_NUMBER} succeeded. Images were pushed and deployed to EC2."
+                } else {
+                    echo "Build ${env.BUILD_NUMBER} succeeded. Images were pushed; deployment was skipped."
+                }
+            }
         }
+
         failure {
-            echo "Build ${env.BUILD_NUMBER} failed"
+            echo "Build ${env.BUILD_NUMBER} failed. Check the stage logs."
         }
     }
 }
