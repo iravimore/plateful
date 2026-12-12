@@ -1,4 +1,0 @@
-# helm upgrade --install promtail grafana/promtail -n monitoring -f this-file
-config:
-  clients:
-    - url: http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push
