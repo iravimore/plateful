@@ -1,4 +1,0 @@
-region              = "ap-south-1"
-environment         = "prod"
-node_instance_types = ["t3.large"]
-node_desired_size   = 3
