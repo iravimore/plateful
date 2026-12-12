@@ -1,0 +1,43 @@
+# name|cuisine|area|rating|delivery minutes|delivery fee|min order|tagline|pure veg (Y/N)
+Tandoor Tales|North Indian|Indiranagar|4.4|35|30|199|Slow-cooked gravies and fresh clay-oven breads|N
+Punjabi Rasoi|North Indian|Jayanagar|4.2|32|25|149|Dhaba-style Punjabi comfort food|N
+The Curry Leaf Kitchen|North Indian|Koramangala|4.5|38|35|249|Home-style curries with a modern touch|N
+Dilli Darbar|North Indian|Whitefield|4.1|45|40|199|Old Delhi flavours, rich and buttery|N
+Namma Tiffin Room|South Indian|Basavanagudi|4.6|25|20|99|Crisp dosas and soft idlis from early morning|Y
+Filter Kaapi & Co.|South Indian|Malleshwaram|4.3|22|20|99|Tiffin classics with strong filter coffee|Y
+Mysore Mane|South Indian|Jayanagar|4.4|28|20|120|Karnataka meals, home-cooked and generous|Y
+Kerala Kitchen Co.|South Indian|HSR Layout|4.2|40|30|179|Appams, stews and fish curries from the coast|N
+Biryani Bhai|Biryani|Koramangala|4.3|40|30|199|Dum biryani sealed and slow-cooked|N
+Hyderabad House Dum|Biryani|BTM Layout|4.2|42|30|199|Hyderabadi dum biryani and rich sides|N
+Ambur Star Biryani|Biryani|Marathahalli|4.0|38|25|179|Seeraga samba biryani, Ambur style|N
+Lucknowi Dastarkhwan|Biryani|Frazer Town|4.4|45|35|249|Awadhi biryani with kebabs and sheermal|N
+Wok & Roll|Chinese|Indiranagar|4.2|30|25|179|Indo-Chinese street favourites|N
+Dragon Bowl|Chinese|Bellandur|4.1|35|30|199|Noodles, dumplings and big bowls|N
+Little Szechuan|Chinese|JP Nagar|4.3|38|35|249|Fiery Szechuan plates for spice lovers|N
+Trattoria Vero|Italian|Indiranagar|4.5|40|40|299|Fresh pasta and wood-fired classics|N
+Pasta Primavera|Italian|HSR Layout|4.2|35|30|249|Handmade pasta with simple sauces|N
+Casa Bella|Italian|Sadashivanagar|4.4|45|45|349|Cozy Italian with risottos and lasagne|N
+Crust & Co.|Pizza|Koramangala|4.3|30|30|249|Hand-tossed pizzas on slow-fermented dough|N
+Fire Stone Pizzeria|Pizza|Whitefield|4.2|38|35|299|Stone-baked pizzas, thin and crisp|N
+Slice Society|Pizza|BTM Layout|4.0|28|25|199|Big slices with generous toppings|N
+Patty Lab|Burgers|Indiranagar|4.4|28|30|199|Smashed patties and house sauces|N
+The Burger Shack|Burgers|Jayanagar|4.1|30|25|179|Juicy burgers and loaded fries|N
+Stack House|Burgers|HSR Layout|4.2|32|30|229|Towering burgers, crispy chicken and shakes|N
+Green Bowl|Healthy|Koramangala|4.5|25|30|249|Fresh bowls, salads and cold-pressed juices|Y
+Sprout & Co.|Healthy|JP Nagar|4.3|28|25|199|Light meals made with local produce|Y
+Lean Plate|Healthy|Bellandur|4.2|30|30|249|Protein-packed meals that keep you full|N
+Sugar Rush Bakery|Desserts|Indiranagar|4.5|25|25|149|Cakes, brownies and warm cookies|Y
+The Scoop Room|Desserts|Koramangala|4.4|22|20|129|Small-batch ice creams and sundaes|Y
+Mithai Mahal|Desserts|Malleshwaram|4.3|30|20|149|Traditional Indian sweets made fresh daily|Y
+Third Wave Beans|Cafe|Indiranagar|4.4|25|25|199|Specialty coffee and all-day brunch|N
+Brew & Bite|Cafe|HSR Layout|4.2|27|25|179|Coffee, sandwiches and quick bites|N
+The Reading Table|Cafe|Jayanagar|4.3|30|25|199|Slow mornings, good coffee, better toast|N
+Sakura Sushi Bar|Japanese|MG Road|4.5|45|50|399|Sushi, sashimi and bento boxes|N
+Ramen Ya|Japanese|Indiranagar|4.3|40|40|349|Rich ramen broths simmered for hours|N
+Taco Libre|Mexican|Koramangala|4.2|32|30|249|Tacos, burritos and loaded nachos|N
+Casa Salsa|Mexican|HSR Layout|4.1|35|30|249|Tex-Mex plates with house salsas|N
+Kebab Junction|Kebabs|Frazer Town|4.3|40|30|249|Charcoal-grilled kebabs and rolls|N
+Seekh & Shawarma|Kebabs|Marathahalli|4.0|30|25|179|Rolls, shawarmas and grilled platters|N
+Royal Tikka House|Kebabs|Richmond Town|4.4|42|35|299|Tandoori tikkas marinated overnight|N
+Chaat Gali|Street Food|Basavanagudi|4.4|20|15|99|Pani puri, bhel and sev puri|Y
+Vada Pav Corner|Street Food|Rajajinagar|4.1|18|15|79|Mumbai-style vada pav, samosas and misal|Y

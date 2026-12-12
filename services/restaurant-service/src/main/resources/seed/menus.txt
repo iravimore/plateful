@@ -1,0 +1,127 @@
+# cuisine|category|dish|price|V (veg) or N (non-veg)|description
+North Indian|Starters|Paneer Tikka|240|V|Charred cottage cheese with mint chutney
+North Indian|Starters|Chicken Seekh Kebab|260|N|Minced chicken grilled on skewers
+North Indian|Mains|Butter Chicken|320|N|Boneless chicken in a creamy tomato gravy
+North Indian|Mains|Dal Makhani|240|V|Black lentils simmered overnight
+North Indian|Mains|Paneer Butter Masala|280|V|Soft paneer in a rich tomato gravy
+North Indian|Mains|Mutton Rogan Josh|380|N|Kashmiri-style slow-cooked mutton
+North Indian|Breads|Butter Naan|60|V|Soft naan brushed with butter
+North Indian|Breads|Garlic Kulcha|75|V|Stuffed and baked in the tandoor
+North Indian|Rice|Jeera Rice|140|V|Basmati tempered with cumin
+South Indian|Breakfast|Masala Dosa|90|V|Crisp dosa with potato masala
+South Indian|Breakfast|Ghee Podi Idli|80|V|Steamed idlis tossed in gun powder and ghee
+South Indian|Breakfast|Medu Vada|70|V|Crisp lentil doughnuts with sambar
+South Indian|Breakfast|Ven Pongal|85|V|Peppery rice and moong dal with ghee
+South Indian|Meals|Karnataka Meals|160|V|Rice, sambar, rasam, palya, curd and payasa
+South Indian|Meals|Bisi Bele Bath|110|V|Spiced lentil rice with vegetables
+South Indian|Mains|Chicken Chettinad|240|N|Peppery Chettinad-style chicken curry
+South Indian|Mains|Fish Fry|280|N|Rava-crusted fish, shallow fried
+South Indian|Drinks|Filter Coffee|50|V|Strong decoction with frothy milk
+Biryani|Biryani|Chicken Dum Biryani|290|N|Long-grain rice layered with marinated chicken
+Biryani|Biryani|Mutton Biryani|380|N|Tender mutton with saffron rice
+Biryani|Biryani|Veg Dum Biryani|220|V|Seasonal vegetables and fragrant rice
+Biryani|Biryani|Egg Biryani|220|N|Boiled eggs in spiced masala rice
+Biryani|Starters|Chicken 65|240|N|Crisp, spicy fried chicken
+Biryani|Starters|Paneer 65|220|V|Crisp paneer tossed with curry leaves
+Biryani|Sides|Mirchi ka Salan|90|V|Tangy chilli and peanut gravy
+Biryani|Sides|Burani Raita|60|V|Cool curd with cucumber
+Biryani|Desserts|Double ka Meetha|110|V|Fried bread pudding in saffron milk
+Chinese|Starters|Veg Manchurian|190|V|Crisp vegetable balls in garlic sauce
+Chinese|Starters|Chilli Chicken|240|N|Wok-tossed chicken with peppers
+Chinese|Starters|Veg Spring Rolls|160|V|Crisp rolls with cabbage and carrot
+Chinese|Noodles|Hakka Noodles|180|V|Wok-fried noodles with vegetables
+Chinese|Noodles|Chicken Schezwan Noodles|230|N|Hot and garlicky noodles
+Chinese|Rice|Veg Fried Rice|170|V|Fried rice with spring onion
+Chinese|Rice|Chicken Fried Rice|210|N|Fried rice with shredded chicken
+Chinese|Soup|Hot and Sour Soup|120|V|Peppery, tangy vegetable soup
+Chinese|Dumplings|Steamed Momos|150|V|Eight vegetable momos with chilli dip
+Italian|Starters|Cheesy Garlic Bread|150|V|Toasted baguette with melted mozzarella
+Italian|Starters|Tomato Bruschetta|180|V|Tomato, basil and olive oil on toast
+Italian|Pasta|Penne Arrabbiata|280|V|Spicy tomato sauce with chilli flakes
+Italian|Pasta|Spaghetti Carbonara|340|N|Cream, bacon and parmesan
+Italian|Pasta|Fettuccine Alfredo|320|V|Creamy parmesan sauce
+Italian|Mains|Mushroom Risotto|340|V|Arborio rice, mushrooms and parmesan
+Italian|Mains|Chicken Lasagne|380|N|Layers of pasta, ragu and bechamel
+Italian|Salads|Caprese Salad|260|V|Mozzarella, tomato and basil
+Italian|Desserts|Tiramisu|240|V|Espresso-soaked sponge with mascarpone
+Pizza|Pizzas|Margherita|249|V|Tomato, mozzarella and basil
+Pizza|Pizzas|Farmhouse|329|V|Capsicum, onion, mushroom and olives
+Pizza|Pizzas|Pepperoni|379|N|Pepperoni and mozzarella
+Pizza|Pizzas|BBQ Chicken|369|N|Smoky barbecue chicken with onions
+Pizza|Pizzas|Paneer Tikka Pizza|339|V|Tandoori paneer, onion and capsicum
+Pizza|Sides|Garlic Breadsticks|139|V|Baked with garlic butter
+Pizza|Sides|Cheesy Jalapeno Poppers|179|V|Crumbed and stuffed with cheese
+Pizza|Sides|Peri Peri Fries|129|V|Crinkle fries with peri peri seasoning
+Pizza|Drinks|Cold Coffee|129|V|Chilled, creamy and blended
+Burgers|Burgers|Classic Smash Burger|229|N|Double patty, cheddar and house sauce
+Burgers|Burgers|Crispy Chicken Burger|219|N|Buttermilk-fried chicken with slaw
+Burgers|Burgers|Aloo Tikki Burger|149|V|Spiced potato patty with mint mayo
+Burgers|Burgers|Paneer Crunch Burger|179|V|Crumb-fried paneer slab
+Burgers|Burgers|Mushroom Swiss Burger|239|V|Sauteed mushrooms and melted cheese
+Burgers|Sides|Loaded Cheese Fries|169|V|Fries with cheese sauce and jalapenos
+Burgers|Sides|Onion Rings|119|V|Crisp, golden and thick-cut
+Burgers|Drinks|Oreo Shake|159|V|Thick shake with cookie crumble
+Burgers|Drinks|Fresh Lime Soda|79|V|Sweet, salted or mixed
+Healthy|Bowls|Quinoa Power Bowl|299|V|Quinoa, roasted vegetables and hummus
+Healthy|Bowls|Grilled Chicken Bowl|329|N|Brown rice, chicken and greens
+Healthy|Bowls|Falafel Bowl|289|V|Falafel, tabbouleh and tahini
+Healthy|Salads|Greek Salad|249|V|Cucumber, olives and feta
+Healthy|Salads|Chicken Caesar Salad|299|N|Romaine, parmesan and grilled chicken
+Healthy|Salads|Sprouts Chaat Salad|179|V|Sprouts, pomegranate and lemon
+Healthy|Wraps|Hummus Veggie Wrap|209|V|Whole-wheat wrap with grilled vegetables
+Healthy|Juices|Cold-Pressed Orange Juice|140|V|No sugar added
+Healthy|Juices|Green Detox Juice|160|V|Apple, cucumber, spinach and ginger
+Desserts|Cakes|Chocolate Truffle Cake|180|V|A dense slice of chocolate cake
+Desserts|Cakes|Red Velvet Slice|190|V|With cream cheese frosting
+Desserts|Cakes|Blueberry Cheesecake|220|V|Baked, with berry compote
+Desserts|Brownies|Walnut Brownie|120|V|Fudgy with a crisp top
+Desserts|Brownies|Brownie with Ice Cream|180|V|Warm brownie and a vanilla scoop
+Desserts|Ice Cream|Belgian Chocolate Scoops|110|V|Two generous scoops
+Desserts|Ice Cream|Butterscotch Sundae|190|V|Crunchy butterscotch and cream
+Desserts|Sweets|Gulab Jamun|110|V|Four warm jamuns in syrup
+Desserts|Sweets|Rasmalai|140|V|Soft paneer discs in saffron milk
+Cafe|Coffee|Flat White|190|V|Double shot with silky milk
+Cafe|Coffee|Iced Americano|150|V|Bold espresso over ice
+Cafe|Coffee|Hazelnut Latte|210|V|Sweet, nutty and smooth
+Cafe|Brunch|Avocado Toast|280|V|Sourdough, avocado and chilli flakes
+Cafe|Brunch|Eggs Benedict|320|N|Poached eggs with hollandaise
+Cafe|Brunch|Pancake Stack|240|V|Maple syrup and butter
+Cafe|Sandwiches|Chicken Club Sandwich|260|N|Triple-layer with grilled chicken
+Cafe|Sandwiches|Grilled Veg Sandwich|180|V|Cheese, vegetables and mint chutney
+Cafe|Bakes|Almond Croissant|150|V|Buttery and flaky
+Japanese|Sushi|Veg California Roll|360|V|Avocado, cucumber and carrot
+Japanese|Sushi|Salmon Nigiri|480|N|Six pieces of fresh salmon
+Japanese|Sushi|Spicy Tuna Roll|460|N|Tuna with sriracha mayo
+Japanese|Ramen|Tonkotsu Ramen|450|N|Pork bone broth with a soft egg
+Japanese|Ramen|Miso Veg Ramen|380|V|Miso broth with tofu and mushrooms
+Japanese|Bento|Chicken Teriyaki Bento|440|N|Rice, salad and gyoza
+Japanese|Starters|Edamame|180|V|Steamed with sea salt
+Japanese|Starters|Veg Gyoza|260|V|Pan-fried dumplings
+Japanese|Sushi|Veg Maki Roll|340|V|Cucumber, avocado and sesame
+Mexican|Tacos|Crispy Veg Tacos|220|V|Beans, corn salsa and cheese
+Mexican|Tacos|Chicken Tinga Tacos|260|N|Smoky shredded chicken
+Mexican|Burritos|Bean and Rice Burrito|249|V|Black beans, rice and guacamole
+Mexican|Burritos|Chicken Burrito|289|N|Grilled chicken, rice and beans
+Mexican|Nachos|Loaded Nachos|240|V|Salsa, cheese and jalapenos
+Mexican|Nachos|Chicken Nachos Supreme|290|N|Chicken, cheese and sour cream
+Mexican|Bowls|Burrito Bowl|279|V|Rice, beans, corn and salsa
+Mexican|Sides|Guacamole and Chips|190|V|Fresh avocado with lime
+Mexican|Drinks|Virgin Mojito|140|V|Mint, lime and soda
+Kebabs|Kebabs|Chicken Tikka|280|N|Yogurt-marinated and charcoal-grilled
+Kebabs|Kebabs|Mutton Seekh Kebab|340|N|Spiced minced mutton
+Kebabs|Kebabs|Hariyali Paneer Tikka|260|V|Mint and coriander marinade
+Kebabs|Kebabs|Malai Chicken Tikka|300|N|Creamy and mild
+Kebabs|Rolls|Chicken Kathi Roll|180|N|Paratha wrap with onions and chutney
+Kebabs|Rolls|Paneer Kathi Roll|160|V|Paratha wrap with spiced paneer
+Kebabs|Rolls|Chicken Shawarma|170|N|Garlic sauce and pickles
+Kebabs|Breads|Rumali Roti|40|V|Thin, soft and hand-tossed
+Kebabs|Sides|Onion Lemon Salad|90|V|With mint chutney
+Street Food|Chaat|Pani Puri|70|V|Six crisp puris with spicy water
+Street Food|Chaat|Sev Puri|80|V|Crisp puris, chutneys and sev
+Street Food|Chaat|Bhel Puri|70|V|Puffed rice with tangy chutney
+Street Food|Chaat|Dahi Papdi Chaat|90|V|Cool yogurt and sweet chutney
+Street Food|Mumbai|Vada Pav|40|V|Spiced potato fritter in a bun
+Street Food|Mumbai|Misal Pav|110|V|Spicy sprout curry with pav
+Street Food|Mumbai|Pav Bhaji|140|V|Buttery mashed vegetable curry
+Street Food|Snacks|Samosa (2 pcs)|50|V|Crisp, with tamarind chutney
+Street Food|Drinks|Masala Chai|30|V|Ginger and cardamom tea
