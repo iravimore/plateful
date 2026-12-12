@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: plateful-config
+  namespace: plateful
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_USER: plateful
+  USER_SERVICE_URL: http://user-service:8080
+  RESTAURANT_SERVICE_URL: http://restaurant-service:8080
+  ORDER_SERVICE_URL: http://order-service:8080
+  PAYMENT_SERVICE_URL: http://payment-service:8080
+  DELIVERY_SERVICE_URL: http://delivery-service:8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+  namespace: plateful
+data:
+  init.sql: |
+    CREATE DATABASE plateful_users;
+    CREATE DATABASE plateful_restaurants;
+    CREATE DATABASE plateful_orders;
+    CREATE DATABASE plateful_payments;
+    CREATE DATABASE plateful_delivery;
