@@ -20,6 +20,9 @@ pipeline {
         EKS_CLUSTER = 'plateful-prod'
         K8S_NAMESPACE = 'plateful'
 
+        PREVIOUS_HELM_REVISION = ''
+        DEPLOYMENT_ATTEMPTED = 'false'
+
         JAVA_SERVICES = 'api-gateway user-service restaurant-service order-service payment-service delivery-service'
     }
 
@@ -157,26 +160,52 @@ pipeline {
 
         stage('Deploy to EKS') {
             steps {
-                sh '''
-                    set -e
+                script {
+                    sh '''
+                        set -e
 
-                    echo "Connecting to EKS"
+                        echo "Connecting to EKS"
 
-                    aws eks update-kubeconfig \
-                        --region "$AWS_DEFAULT_REGION" \
-                        --name "$EKS_CLUSTER"
+                        aws eks update-kubeconfig \
+                            --region "$AWS_DEFAULT_REGION" \
+                            --name "$EKS_CLUSTER"
+                    '''
 
-                    echo "Deploying Plateful using Helm"
+                    env.PREVIOUS_HELM_REVISION = sh(
+                        script: '''
+                            if helm status plateful -n "$K8S_NAMESPACE" >/dev/null 2>&1; then
+                                helm history plateful -n "$K8S_NAMESPACE" |
+                                awk 'NR > 1 && $3 == "deployed" { revision=$1 } END { print revision }'
+                            else
+                                echo ""
+                            fi
+                        ''',
+                        returnStdout: true
+                    ).trim()
 
-                    helm upgrade --install plateful helm/plateful \
-                        --namespace "$K8S_NAMESPACE" \
-                        --set-string image.prefix="$ECR_PREFIX" \
-                        --set-string image.tag="$IMAGE_TAG" \
-                        --wait \
-                        --timeout 10m
+                    if (env.PREVIOUS_HELM_REVISION) {
+                        echo "Previous deployed Helm revision: ${env.PREVIOUS_HELM_REVISION}"
+                    } else {
+                        echo "No previous deployed revision found. This may be the first installation."
+                    }
 
-                    echo "Helm deployment completed."
-                '''
+                    env.DEPLOYMENT_ATTEMPTED = 'true'
+
+                    sh '''
+                        set -e
+
+                        echo "Deploying Plateful using Helm"
+
+                        helm upgrade --install plateful helm/plateful \
+                            --namespace "$K8S_NAMESPACE" \
+                            --set-string image.prefix="$ECR_PREFIX" \
+                            --set-string image.tag="$IMAGE_TAG" \
+                            --wait \
+                            --timeout 10m
+
+                        echo "Helm deployment completed."
+                    '''
+                }
             }
         }
 
@@ -283,7 +312,39 @@ pipeline {
         }
 
         failure {
-            echo "FAILED: Check Jenkins stage logs and Helm release status."
+            echo "FAILED: Deployment or verification failed."
+
+            script {
+                if (env.DEPLOYMENT_ATTEMPTED == 'true') {
+                    if (env.PREVIOUS_HELM_REVISION?.trim()) {
+                        echo "Rolling back to Helm revision ${env.PREVIOUS_HELM_REVISION}"
+
+                        def rollbackStatus = sh(
+                            returnStatus: true,
+                            script: '''
+                                set -eu
+
+                                helm rollback plateful "$PREVIOUS_HELM_REVISION" \
+                                    --namespace "$K8S_NAMESPACE" \
+                                    --wait \
+                                    --timeout 10m
+                            '''
+                        )
+
+                        if (rollbackStatus == 0) {
+                            echo "SUCCESS: Previous Helm revision restored."
+                        } else {
+                            echo "CRITICAL: Automatic rollback failed."
+                            echo "Manual investigation is required."
+                        }
+                    } else {
+                        echo "No previous deployed revision exists."
+                        echo "Automatic rollback is skipped for this installation."
+                    }
+                } else {
+                    echo "Deployment was not attempted. No rollback is necessary."
+                }
+            }
         }
     }
 }
