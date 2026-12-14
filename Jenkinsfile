@@ -5,33 +5,45 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '15'))
-        timeout(time: 45, unit: 'MINUTES')
-    }
-
-    parameters {
-        booleanParam(
-            name: 'DEPLOY',
-            defaultValue: true,
-            description: 'Deploy the newly built images to EC2 using Docker Compose'
-        )
+        timeout(time: 60, unit: 'MINUTES')
     }
 
     environment {
-        DOCKERHUB = credentials('dockerhub')
-        IMAGE_TAG = "${env.BUILD_NUMBER}"
+        AWS_DEFAULT_REGION = 'ap-south-1'
+        AWS_SHARED_CREDENTIALS_FILE = '/dev/null'
+        AWS_CONFIG_FILE = '/dev/null'
+
+        AWS_ACCOUNT_ID = '267850879308'
+        ECR_REGISTRY = '267850879308.dkr.ecr.ap-south-1.amazonaws.com'
+        ECR_PREFIX = '267850879308.dkr.ecr.ap-south-1.amazonaws.com/plateful'
+
+        EKS_CLUSTER = 'plateful-prod'
+        K8S_NAMESPACE = 'plateful'
+
         JAVA_SERVICES = 'api-gateway user-service restaurant-service order-service payment-service delivery-service'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
+
+                script {
+                    env.IMAGE_TAG = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    echo "Building commit: ${env.IMAGE_TAG}"
+                }
             }
         }
 
-        stage('Test and build') {
+        stage('Test and Build') {
             parallel {
-                stage('Backend tests') {
+
+                stage('Backend Tests') {
                     agent {
                         docker {
                             image 'maven:3.9-eclipse-temurin-21'
@@ -39,28 +51,34 @@ pipeline {
                             reuseNode true
                         }
                     }
+
                     steps {
                         sh '''
+                            set -e
+
                             for service in $JAVA_SERVICES; do
-                                echo "== Testing $service =="
-                                (cd services/$service && mvn -B -q test)
+                                echo "Testing $service"
+                                (cd services/$service && mvn -B test)
                             done
                         '''
                     }
                 }
 
-                stage('Frontend build') {
+                stage('Frontend Build') {
                     agent {
                         docker {
                             image 'node:22-alpine'
                             reuseNode true
                         }
                     }
+
                     environment {
                         HOME = "${env.WORKSPACE}"
                     }
+
                     steps {
                         sh '''
+                            set -e
                             cd frontend
                             npm ci --no-audit --no-fund
                             npm run build
@@ -70,107 +88,124 @@ pipeline {
             }
         }
 
-        stage('Build images') {
+        stage('Validate Helm Chart') {
+            steps {
+                sh '''
+                    set -e
+                    helm lint helm/plateful
+                '''
+            }
+        }
+
+        stage('Build Docker Images') {
             steps {
                 script {
-                    def targets = env.JAVA_SERVICES.split(' ').collect {
-                        [name: it, context: "services/${it}"]
+                    def services = env.JAVA_SERVICES.split(' ').toList()
+                    services.add('frontend')
+
+                    for (def service : services) {
+                        def context = service == 'frontend' ?
+                            'frontend' : "services/${service}"
+
+                        sh """
+                            docker build \
+                              -t ${ECR_PREFIX}-${service}:${IMAGE_TAG} \
+                              ${context}
+                        """
                     }
-
-                    targets << [name: 'frontend', context: 'frontend']
-
-                    def builds = [:]
-
-                    targets.each { target ->
-                        def name = target.name
-                        def context = target.context
-
-                        builds[name] = {
-                            sh """
-                                docker build \
-                                  -t ${DOCKERHUB_USR}/plateful-${name}:${IMAGE_TAG} \
-                                  -t ${DOCKERHUB_USR}/plateful-${name}:latest \
-                                  ${context}
-                            """
-                        }
-                    }
-
-                    parallel builds
                 }
             }
         }
 
-        stage('Push images') {
-            steps {
-                sh '''
-                    echo "$DOCKERHUB_PSW" | docker login \
-                        -u "$DOCKERHUB_USR" --password-stdin
-
-                    for name in $JAVA_SERVICES frontend; do
-                        docker push "$DOCKERHUB_USR/plateful-$name:$IMAGE_TAG"
-                        docker push "$DOCKERHUB_USR/plateful-$name:latest"
-                    done
-                '''
-            }
-        }
-
-        stage('Deploy to EC2') {
-            when {
-                expression { params.DEPLOY }
-            }
+        stage('Push Images to ECR') {
             steps {
                 sh '''
                     set -e
 
-                    echo "Deploying Plateful build $IMAGE_TAG"
+                    echo "Logging in to Amazon ECR"
 
-                    docker compose \
-                        -f docker-compose.yml \
-                        -f docker-compose.prod.yml \
-                        config --quiet
+                    aws ecr get-login-password \
+                        --region "$AWS_DEFAULT_REGION" |
+                    docker login \
+                        --username AWS \
+                        --password-stdin "$ECR_REGISTRY"
 
-                    docker compose \
-                        -f docker-compose.yml \
-                        -f docker-compose.prod.yml \
-                        pull \
-                        api-gateway user-service restaurant-service order-service \
-                        payment-service delivery-service frontend
+                    for service in $JAVA_SERVICES frontend; do
 
-                    docker compose \
-                        -f docker-compose.yml \
-                        -f docker-compose.prod.yml \
-                        up -d --no-build --no-deps \
-                        api-gateway user-service restaurant-service order-service \
-                        payment-service delivery-service frontend
+                        REPOSITORY="plateful-$service"
 
-                    echo "Deployment command completed."
-                '''
-            }
-        }
+                        echo "Checking ECR repository: $REPOSITORY"
 
-        stage('Smoke test') {
-            when {
-                expression { params.DEPLOY }
-            }
-            steps {
-                sh '''
-                    set -e
+                        if aws ecr describe-images \
+                            --repository-name "$REPOSITORY" \
+                            --image-ids imageTag="$IMAGE_TAG" \
+                            >/dev/null 2>&1; then
 
-                    echo "Checking frontend container..."
+                            echo "Image already exists. Skipping push."
 
-                    for attempt in $(seq 1 12); do
-                        if docker exec plateful-frontend-1 \
-                            wget -q -O /dev/null http://127.0.0.1/; then
-                            echo "Frontend HTTP smoke test passed."
-                            exit 0
+                        else
+
+                            echo "Pushing $REPOSITORY:$IMAGE_TAG"
+
+                            docker push \
+                                "$ECR_PREFIX-$service:$IMAGE_TAG"
                         fi
+                    done
+                '''
+            }
+        }
 
-                        echo "Waiting for frontend... attempt $attempt"
-                        sleep 5
+        stage('Deploy to EKS') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Connecting to EKS"
+
+                    aws eks update-kubeconfig \
+                        --region "$AWS_DEFAULT_REGION" \
+                        --name "$EKS_CLUSTER"
+
+                    echo "Deploying Plateful using Helm"
+
+                    helm upgrade --install plateful helm/plateful \
+                        --namespace "$K8S_NAMESPACE" \
+                        --set-string image.prefix="$ECR_PREFIX" \
+                        --set-string image.tag="$IMAGE_TAG" \
+                        --wait \
+                        --timeout 10m
+
+                    echo "Helm deployment completed."
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    set -e
+
+                    for deployment in \
+                        api-gateway \
+                        user-service \
+                        restaurant-service \
+                        order-service \
+                        payment-service \
+                        delivery-service \
+                        frontend; do
+
+                        echo "Checking $deployment"
+
+                        kubectl rollout status \
+                            deployment/"$deployment" \
+                            -n "$K8S_NAMESPACE" \
+                            --timeout=180s
                     done
 
-                    echo "Frontend smoke test failed."
-                    exit 1
+                    echo "All deployments are healthy."
+
+                    kubectl get pods -n "$K8S_NAMESPACE"
+                    kubectl get services -n "$K8S_NAMESPACE"
                 '''
             }
         }
@@ -178,21 +213,15 @@ pipeline {
 
     post {
         always {
-            sh 'docker logout || true'
+            sh 'docker logout "$ECR_REGISTRY" || true'
         }
 
         success {
-            script {
-                if (params.DEPLOY) {
-                    echo "Build ${env.BUILD_NUMBER} succeeded. Images were pushed and deployed to EC2."
-                } else {
-                    echo "Build ${env.BUILD_NUMBER} succeeded. Images were pushed; deployment was skipped."
-                }
-            }
+            echo "SUCCESS: Plateful deployed to EKS. Image tag: ${env.IMAGE_TAG}"
         }
 
         failure {
-            echo "Build ${env.BUILD_NUMBER} failed. Check the stage logs."
+            echo "FAILED: Check Jenkins stage logs and Helm release status."
         }
     }
 }
