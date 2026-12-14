@@ -23,12 +23,3 @@ data:
     CREATE DATABASE {{ $svc.database }};
     {{- end }}
     {{- end }}
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: plateful-secrets
-type: Opaque
-stringData:
-  DB_PASSWORD: {{ .Values.secrets.dbPassword | quote }}
-  JWT_SECRET: {{ .Values.secrets.jwtSecret | quote }}
