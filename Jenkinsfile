@@ -183,7 +183,9 @@ pipeline {
         stage('Verify Deployment') {
             steps {
                 sh '''
-                    set -e
+                    set -eu
+
+                    echo "Checking Kubernetes deployments..."
 
                     for deployment in \
                         api-gateway \
@@ -206,6 +208,66 @@ pipeline {
 
                     kubectl get pods -n "$K8S_NAMESPACE"
                     kubectl get services -n "$K8S_NAMESPACE"
+
+                    echo "Starting application smoke tests..."
+
+                    PORT=18081
+
+                    kubectl port-forward \
+                        -n "$K8S_NAMESPACE" \
+                        svc/frontend "$PORT":80 \
+                        >/tmp/plateful-port-forward.log 2>&1 &
+
+                    PF_PID=$!
+
+                    cleanup() {
+                        kill "$PF_PID" 2>/dev/null || true
+                    }
+
+                    trap cleanup EXIT
+
+                    READY=0
+
+                    echo "Waiting for frontend port-forward..."
+
+                    for attempt in $(seq 1 30); do
+                        if curl -fsS \
+                            "http://127.0.0.1:$PORT/" \
+                            >/dev/null; then
+
+                            READY=1
+                            break
+                        fi
+
+                        sleep 2
+                    done
+
+                    if [ "$READY" -ne 1 ]; then
+                        echo "ERROR: Frontend is not responding."
+                        cat /tmp/plateful-port-forward.log
+                        exit 1
+                    fi
+
+                    echo "PASS: Frontend returned HTTP 200."
+
+                    echo "Testing restaurant API..."
+
+                    API_RESPONSE=$(curl -fsS \
+                        "http://127.0.0.1:$PORT/api/restaurants")
+
+                    if [ -z "$API_RESPONSE" ]; then
+                        echo "ERROR: Restaurant API returned an empty response."
+                        exit 1
+                    fi
+
+                    echo "$API_RESPONSE" | grep -q '"name"' || {
+                        echo "ERROR: Restaurant data not found in API response."
+                        exit 1
+                    }
+
+                    echo "PASS: Restaurant API returned restaurant data."
+
+                    echo "All deployment and smoke tests passed."
                 '''
             }
         }
@@ -217,7 +279,7 @@ pipeline {
         }
 
         success {
-            echo "SUCCESS: Plateful deployed to EKS. Image tag: ${env.IMAGE_TAG}"
+            echo "SUCCESS: Plateful deployed and verified on EKS. Image tag: ${env.IMAGE_TAG}"
         }
 
         failure {
